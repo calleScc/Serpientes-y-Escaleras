@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Serpientes y Escaleras Sonoro — Juego Inclusivo</title>
+  <meta name="description" content="Proyecto universitario inclusivo: juego de Serpientes y Escaleras con Arduino, DFPlayer Mini, braille y audio narrado para personas con discapacidad visual." />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Clash+Display:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Icons: Phosphor Icons -->
+  <script src="https://unpkg.com/@phosphor-icons/web@2.1.1/src/index.js"></script>
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <nav id="navbar" role="navigation" aria-label="Navegación principal">
+    <div class="nav-inner container">
+      <a href="#" class="nav-logo" aria-label="Inicio - Serpientes y Escaleras Sonoro">
+        <div class="logo-icon" aria-hidden="true">
+          <i class="ph ph-game-controller"></i>
+        </div>
+        <span>SES<span class="logo-dot">.</span></span>
+      </a>
+
+      <ul class="nav-links" role="list">
+        <li><a href="#about">Proyecto</a></li>
+        <li><a href="#tech">Tecnologías</a></li>
+        <li><a href="#flow">Funcionamiento</a></li>
+        <li><a href="#modes">Modos</a></li>
+        <li><a href="#impact">Impacto</a></li>
+        <li><a href="#team">Equipo</a></li>
+      </ul>
+
+      <a href="#about" class="btn btn-primary nav-cta">
+        <i class="ph ph-arrow-down" aria-hidden="true"></i> Conocer más
+      </a>
+
+      <button class="hamburger" id="hamburger" aria-label="Abrir menú" aria-expanded="false">
+        <i class="ph ph-list" aria-hidden="true"></i>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Mobile menu -->
+  <div class="mobile-menu" id="mobileMenu" role="dialog" aria-modal="true" aria-label="Menú de navegación móvil">
+    <button class="close-btn" id="closeMenu" aria-label="Cerrar menú">
+      <i class="ph ph-x" aria-hidden="true"></i>
+    </button>
+    <nav aria-label="Menú móvil">
+      <a href="#about"  class="mobile-link">Proyecto</a>
+      <a href="#tech"   class="mobile-link">Tecnologías</a>
+      <a href="#flow"   class="mobile-link">Funcionamiento</a>
+      <a href="#modes"  class="mobile-link">Modos</a>
+      <a href="#impact" class="mobile-link">Impacto</a>
+      <a href="#team"   class="mobile-link">Equipo</a>
+    </nav>
+  </div>
+
+  <main>
+
+    <section id="hero" aria-label="Presentación del proyecto">
+      <div class="hero-bg-shapes" aria-hidden="true">
+        <div class="shape shape-1"></div>
+        <div class="shape shape-2"></div>
+        <div class="shape shape-3"></div>
+        <div class="dot-grid"></div>
+      </div>
+
+      <div class="container hero-grid">
+        <div class="hero-content">
+          <div class="hero-eyebrow reveal">
+            <span class="tag">
+              <span class="pulse-ring" aria-hidden="true"></span>
+              Instituto Sudamericano · 2026
+            </span>
+          </div>
+          <h1 class="hero-title reveal">
+            Serpientes<br>y Escaleras<br><em>Sonoro</em>
+          </h1>
+          <p class="hero-desc reveal">
+            Un sistema de juego inclusivo para personas con discapacidad visual que combina
+            un tablero táctil de <strong>50 × 50 cm con braille</strong>, un microcontrolador
+            <strong>ESP32</strong> y narración de voz automática mediante
+            <strong>DFPlayer Mini</strong>.
+          </p>
+          <div class="hero-meta reveal">
+            <div class="meta-pill">
+              <i class="ph ph-currency-dollar-simple" aria-hidden="true"></i>
+              Costo aprox. $28
+            </div>
+            <div class="meta-pill">
+              <i class="ph ph-users-four" aria-hidden="true"></i>
+              2 – 4 jugadores
+            </div>
+            <div class="meta-pill">
+              <i class="ph ph-check-circle" aria-hidden="true"></i>
+              100% autónomo
+            </div>
+          </div>
+          <div class="hero-actions reveal">
+            <a href="#about" class="btn btn-primary">
+              <i class="ph ph-info" aria-hidden="true"></i> Conocer Proyecto
+            </a>
+            <a href="#flow" class="btn btn-ghost">
+              <i class="ph ph-play-circle" aria-hidden="true"></i> Ver Flujo
+            </a>
+          </div>
+        </div>
+        <div class="hero-visual" aria-hidden="true">
+          <div class="board-wrapper">
+            <div class="badge-float bf-top">
+              <i class="ph ph-speaker-high"></i> Audio narrado
+            </div>
+            <div class="board-card">
+              <div class="board-label">
+                <i class="ph-fill ph-squares-four"></i>
+                Tablero 10×5 · Braille + Texturas
+              </div>
+              <!-- Board rendered by JS -->
+              <div class="board-grid" id="boardGrid" role="img" aria-label="Tablero de juego simulado con 100 casillas"></div>
+              <div class="board-legend">
+                <span class="legend-item snake"><i class="ph-fill ph-arrow-fat-down"></i> Serpiente</span>
+                <span class="legend-item ladder"><i class="ph-fill ph-arrow-fat-up"></i> Escalera</span>
+                <span class="legend-item active-leg"><i class="ph-fill ph-user-circle"></i> Jugador</span>
+              </div>
+            </div>
+            <div class="badge-float bf-bot">
+              <i class="ph ph-braille"></i> Numeración en Braille
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="about" aria-label="Sobre el proyecto">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="tag tag-wood"><i class="ph ph-tree"></i> Sobre el proyecto</span>
+          <h2 class="section-title">Tecnología al servicio<br>de la inclusión</h2>
+          <p class="section-sub">
+            En Ecuador más de 46.000 personas tienen discapacidad visual registrada.
+            Los juegos de mesa tradicionales los excluyen sistemáticamente al depender
+            solo de elementos visuales. Este proyecto elimina esa barrera.
+          </p>
+        </div>
+
+        <div class="about-grid">
+          <div class="about-features stagger">
+            <div class="feature-row">
+              <div class="feature-icon fi-amber" aria-hidden="true">
+                <i class="ph ph-target"></i>
+              </div>
+              <div class="feature-body">
+                <h3>El problema que resuelve</h3>
+                <p>Los juegos de mesa comerciales no incorporan narración, braille ni señalización táctil, generando dependencia absoluta de un intermediario vidente.</p>
+              </div>
+            </div>
+            <div class="feature-row">
+              <div class="feature-icon fi-green" aria-hidden="true">
+                <i class="ph ph-cpu"></i>
+              </div>
+              <div class="feature-body">
+                <h3>Cómo funciona</h3>
+                <p>El Arduino Uno procesa el dado aleatorio, detecta serpientes y escaleras, y activa el DFPlayer Mini para narrar cada evento con latencia menor a 1 segundo.</p>
+              </div>
+            </div>
+            <div class="feature-row">
+              <div class="feature-icon fi-brown" aria-hidden="true">
+                <i class="ph ph-hand-pointing"></i>
+              </div>
+              <div class="feature-body">
+                <h3>Tablero táctil 50×50 cm</h3>
+                <p>Construido en madera con 100 casillas, numeración en braille desde la casilla 1 (abajo-izquierda) hasta la 100 (arriba), cuerdas para serpientes y palitos para escaleras.</p>
+              </div>
+            </div>
+            <div class="feature-row">
+              <div class="feature-icon fi-blue" aria-hidden="true">
+                <i class="ph ph-shield-check"></i>
+              </div>
+              <div class="feature-body">
+                <h3>Autonomía total</h3>
+                <p>Con un solo botón central grande, el jugador ciega puede completar una partida completa sin ninguna asistencia externa.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="about-stats reveal" role="complementary" aria-label="Estadísticas clave del proyecto">
+            <div class="stat-card">
+              <div class="stat-icon"><i class="ph ph-eye-slash"></i></div>
+              <div class="stat-num">46K+</div>
+              <div class="stat-label">Personas con discapacidad visual registrada en Ecuador (INEC 2023)</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon"><i class="ph ph-currency-dollar-simple"></i></div>
+              <div class="stat-num">$28</div>
+              <div class="stat-label">Costo total de fabricación del prototipo hardware</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon"><i class="ph ph-timer"></i></div>
+              <div class="stat-num">&lt;1s</div>
+              <div class="stat-label">Latencia entre pulsación del botón e inicio de la narración</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon"><i class="ph ph-ear"></i></div>
+              <div class="stat-num">≥90%</div>
+              <div class="stat-label">Tasa de comprensión auditiva objetivo en pruebas con usuarios</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    <section id="tech" class="section-dark" aria-label="Tecnologías utilizadas">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="tag tag-light"><i class="ph ph-wrench"></i> Stack del sistema</span>
+          <h2 class="section-title">Tecnologías utilizadas</h2>
+          <p class="section-sub">
+            Hardware de código abierto, materiales naturales y software embebido
+            integrados en un sistema accesible y replicable.
+          </p>
+        </div>
+
+        <div class="tech-grid stagger">
+          <div class="tech-card" tabindex="0" role="article" aria-label="ESP32">
+            <div class="tech-icon-wrap tc-blue esp32-wrap" aria-hidden="true">
+              <svg viewBox="0 0 80 56" xmlns="http://www.w3.org/2000/svg" class="esp32-svg">
+                <rect x="10" y="6" width="60" height="44" rx="3" fill="#1a3a1a" stroke="#2d5a27" stroke-width="1.2"/>
+                <rect x="4" y="12" width="7" height="4" rx="1" fill="#c8956c"/>
+                <rect x="4" y="19" width="7" height="4" rx="1" fill="#c8956c"/>
+                <rect x="4" y="26" width="7" height="4" rx="1" fill="#c8956c"/>
+                <rect x="4" y="33" width="7" height="4" rx="1" fill="#c8956c"/>
+                <rect x="4" y="40" width="7" height="4" rx="1" fill="#c8956c"/>
+                <rect x="69" y="12" width="7" height="4" rx="1" fill="#c8956c"/>
+                <rect x="69" y="19" width="7" height="4" rx="1" fill="#c8956c"/>
+                <rect x="69" y="26" width="7" height="4" rx="1" fill="#c8956c"/>
+                <rect x="69" y="33" width="7" height="4" rx="1" fill="#c8956c"/>
+                <rect x="69" y="40" width="7" height="4" rx="1" fill="#c8956c"/>
+                <rect x="20" y="14" width="40" height="28" rx="2" fill="#0a1a0a" stroke="#3a6a3a" stroke-width="1"/>
+                <text x="40" y="27" text-anchor="middle" font-family="monospace" font-size="7" fill="#6ee7b7" font-weight="bold">ESP32</text>
+                <text x="40" y="36" text-anchor="middle" font-family="monospace" font-size="4.5" fill="#4a9a6a">WROOM-32</text>
+                <rect x="55" y="7" width="10" height="2" rx="1" fill="#60a5fa"/>
+                <rect x="63" y="7" width="2" height="14" rx="1" fill="#60a5fa"/>
+                <circle cx="18" cy="10" r="2" fill="#6ee7b7" opacity="0.9"/>
+              </svg>
+            </div>
+            <h3>ESP32</h3>
+            <p>Procesador central: lógica del juego, generador de dado aleatorio y control del DFPlayer.</p>
+            <div class="tech-tag">Hardware</div>
+          </div>
+          <div class="tech-card" tabindex="0" role="article" aria-label="DFPlayer Mini">
+            <div class="tech-icon-wrap tc-green"><i class="ph ph-speaker-high"></i></div>
+            <h3>DFPlayer Mini</h3>
+            <p>Módulo MP3 compacto con salida de 3W. Reproduce narraciones de cada evento almacenadas en microSD con protocolo UART a 9600 baudios.</p>
+            <div class="tech-tag">Audio</div>
+          </div>
+          <div class="tech-card" tabindex="0" role="article" aria-label="Tablero en Braille">
+            <div class="tech-icon-wrap tc-amber"><i class="ph ph-dots-nine"></i></div>
+            <h3>Braille + Texturas</h3>
+            <p>Tablero 50×50 cm de madera con 100 casillas numeradas en braille. Cuerdas para serpientes, palitos en diagonal para escaleras.</p>
+            <div class="tech-tag">Táctil</div>
+          </div>
+          <div class="tech-card" tabindex="0" role="article" aria-label="Audios MP3 narrados">
+            <div class="tech-icon-wrap tc-rose"><i class="ph ph-microphone"></i></div>
+            <h3>Audios MP3</h3>
+            <p>Biblioteca de narración en español neutro: turnos, dados, movimientos, serpientes, escaleras, victoria y 20+ preguntas de cultura ecuatoriana.</p>
+            <div class="tech-tag">Contenido</div>
+          </div>
+          <div class="tech-card" tabindex="0" role="article" aria-label="Botones y sensores">
+            <div class="tech-icon-wrap tc-violet"><i class="ph ph-hand-tap"></i></div>
+            <h3>Botones / Sensores</h3>
+            <p>Botón central 30mm para lanzar el dado con antirrebote por software. Botones Sí/No 20mm diferenciados por posición para el Modo Reto.</p>
+            <div class="tech-tag">Interfaz</div>
+          </div>
+          <div class="tech-card" tabindex="0" role="article" aria-label="Web informativa">
+            <div class="tech-icon-wrap tc-teal"><i class="ph ph-code"></i></div>
+            <h3>HTML · CSS · JS</h3>
+            <p>Página web informativa con historia del proyecto, reglas de juego, impacto social, ODS y guía de replicación con código fuente abierto.</p>
+            <div class="tech-tag">Web</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="flow" aria-label="Flujo del sistema">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="tag tag-wood"><i class="ph ph-flow-arrow"></i> Arquitectura del sistema</span>
+          <h2 class="section-title">Cómo funciona<br>cada turno</h2>
+          <p class="section-sub">
+            Desde que el jugador presiona el botón hasta que mueve su ficha,
+            todo el sistema opera en menos de 1 segundo de latencia.
+          </p>
+        </div>
+
+        <!-- Flow diagram rendered in JS -->
+        <div class="flow-container" id="flowDiagram" aria-label="Diagrama de flujo del sistema"></div>
+
+        <!-- State machine explanation -->
+        <div class="firmware-box reveal">
+          <div class="firmware-header">
+            <i class="ph ph-file-code" aria-hidden="true"></i>
+            <span>Máquina de estados del firmware (Arduino C++)</span>
+          </div>
+          <div class="firmware-states">
+            <div class="fstate fstate-wait">
+              <div class="fstate-dot"></div>
+              <div class="fstate-name">ESPERA</div>
+              <div class="fstate-desc">Aguarda pulsación del botón central</div>
+            </div>
+            <div class="fstate-arrow"><i class="ph ph-arrow-right" aria-hidden="true"></i></div>
+            <div class="fstate fstate-calc">
+              <div class="fstate-dot"></div>
+              <div class="fstate-name">CALCULANDO</div>
+              <div class="fstate-desc">random(1,7) · detecta serpiente/escalera · verifica victoria</div>
+            </div>
+            <div class="fstate-arrow"><i class="ph ph-arrow-right" aria-hidden="true"></i></div>
+            <div class="fstate fstate-narr">
+              <div class="fstate-dot"></div>
+              <div class="fstate-name">NARRANDO</div>
+              <div class="fstate-desc">DFPlayer reproduce pista de audio correspondiente</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="modes" class="section-wood" aria-label="Modos de juego">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="tag tag-light"><i class="ph ph-game-controller"></i> Experiencia de juego</span>
+          <h2 class="section-title">Dos modos de juego</h2>
+          <p class="section-sub">
+            Diseñados para distintos contextos: entretenimiento familiar
+            y aprendizaje cultural ecuatoriano.
+          </p>
+        </div>
+
+        <div class="modes-grid stagger">
+          <!-- Classic -->
+          <div class="mode-card mode-classic" tabindex="0" role="article" aria-label="Modo Clásico">
+            <div class="mode-bg-decor" aria-hidden="true"></div>
+            <div class="mode-icon"><i class="ph ph-dice-five"></i></div>
+            <span class="mode-badge">Modo 1</span>
+            <h3>Clásico</h3>
+            <p>La experiencia completa de Serpientes y Escaleras, totalmente narrada. Ideal para uso familiar y en centros de rehabilitación.</p>
+            <ul class="mode-list" role="list" aria-label="Características del modo clásico">
+              <li><i class="ph ph-check" aria-hidden="true"></i> 2 a 4 jugadores simultáneos</li>
+              <li><i class="ph ph-check" aria-hidden="true"></i> Tablero 100 casillas con braille</li>
+              <li><i class="ph ph-check" aria-hidden="true"></i> Narración completa de cada evento</li>
+              <li><i class="ph ph-check" aria-hidden="true"></i> Un botón = lanzar el dado</li>
+              <li><i class="ph ph-check" aria-hidden="true"></i> Detección automática del ganador</li>
+            </ul>
+          </div>
+
+          <!-- Reto -->
+          <div class="mode-card mode-reto" tabindex="0" role="article" aria-label="Modo Reto con preguntas de cultura ecuatoriana">
+            <div class="mode-bg-decor" aria-hidden="true"></div>
+            <div class="mode-icon"><i class="ph ph-flag"></i></div>
+            <span class="mode-badge">Modo 2</span>
+            <h3>Reto Ecuador</h3>
+            <p>Incorpora preguntas de cultura general ecuatoriana en casillas especiales. Perfecto para entornos educativos e instituciones.</p>
+            <ul class="mode-list" role="list" aria-label="Características del modo reto">
+              <li><i class="ph ph-check" aria-hidden="true"></i> 20+ preguntas de cultura ecuatoriana</li>
+              <li><i class="ph ph-check" aria-hidden="true"></i> Botones Sí/No para responder</li>
+              <li><i class="ph ph-check" aria-hidden="true"></i> Escalera + correcto = subir</li>
+              <li><i class="ph ph-check" aria-hidden="true"></i> Serpiente + correcto = permanecer</li>
+              <li><i class="ph ph-check" aria-hidden="true"></i> Feedback de audio inmediato</li>
+            </ul>
+            <div class="mode-logic" aria-label="Lógica del modo reto">
+              <div class="logic-row"><span class="lbl lbl-up"><i class="ph ph-ladder"></i> Escalera</span><span class="lbl-mid">+ Correcto</span><span class="lbl-res res-ok"><i class="ph ph-arrow-up"></i> Sube</span></div>
+              <div class="logic-row"><span class="lbl lbl-up"><i class="ph ph-ladder"></i> Escalera</span><span class="lbl-mid">+ Incorrecto</span><span class="lbl-res res-warn"><i class="ph ph-minus"></i> Permanece</span></div>
+              <div class="logic-row"><span class="lbl lbl-dn"><i class="ph ph-git-diff"></i> Serpiente</span><span class="lbl-mid">+ Correcto</span><span class="lbl-res res-warn"><i class="ph ph-minus"></i> Permanece</span></div>
+              <div class="logic-row"><span class="lbl lbl-dn"><i class="ph ph-git-diff"></i> Serpiente</span><span class="lbl-mid">+ Incorrecto</span><span class="lbl-res res-bad"><i class="ph ph-arrow-down"></i> Baja</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="impact" aria-label="Impacto social del proyecto">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="tag tag-wood"><i class="ph ph-globe-hemisphere-west"></i> Impacto</span>
+          <h2 class="section-title">Transformando vidas<br>a través del juego</h2>
+          <p class="section-sub">
+            Un prototipo de $28 con el potencial de replicarse en escuelas,
+            hospitales y centros de rehabilitación a nivel nacional.
+          </p>
+        </div>
+
+        <div class="impact-grid stagger">
+          <div class="impact-card" tabindex="0">
+            <div class="impact-icon"><i class="ph ph-wheelchair"></i></div>
+            <h3>Inclusión social</h3>
+            <p>Permite a personas con discapacidad visual participar de actividades lúdicas en igualdad de condiciones, eliminando la necesidad de un intermediario vidente.</p>
+          </div>
+          <div class="impact-card" tabindex="0">
+            <div class="impact-icon"><i class="ph ph-book-open"></i></div>
+            <h3>Educación</h3>
+            <p>El Modo Reto estimula habilidades cognitivas como memoria, conteo y estrategia, mientras transmite conocimiento cultural ecuatoriano.</p>
+          </div>
+          <div class="impact-card" tabindex="0">
+            <div class="impact-icon"><i class="ph ph-compass"></i></div>
+            <h3>Autonomía</h3>
+            <p>Un único botón central permite al jugador completar una partida entera sin asistencia. La narración guía cada paso del juego de forma natural.</p>
+          </div>
+          <div class="impact-card" tabindex="0">
+            <div class="impact-icon"><i class="ph ph-recycle"></i></div>
+            <h3>Replicabilidad</h3>
+            <p>Costo total de fabricación inferior a $30 con materiales locales y hardware open source. Replicable en cualquier institución educativa del Ecuador.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="ods" class="section-dark" aria-label="Objetivos de Desarrollo Sostenible relacionados">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="tag tag-light"><i class="ph ph-leaf"></i> Agenda 2030 · ONU</span>
+          <h2 class="section-title">Objetivos de Desarrollo<br>Sostenible</h2>
+          <p class="section-sub">
+            Este proyecto se alinea con cuatro ODS de la Agenda 2030 de las Naciones Unidas,
+            demostrando que la tecnología educativa de bajo costo puede tener impacto global.
+          </p>
+        </div>
+
+        <div class="ods-grid stagger" role="list" aria-label="Objetivos de Desarrollo Sostenible cubiertos">
+          <div class="ods-card ods-3" role="listitem" tabindex="0" aria-label="ODS 3: Salud y Bienestar">
+            <div class="ods-num">3</div>
+            <div class="ods-icon"><i class="ph ph-heart-pulse"></i></div>
+            <div class="ods-img-wrap" aria-hidden="true">
+              <svg viewBox="0 7 65 64" xmlns="http://www.w3.org/2000/svg" class="ods-svg">
+                <!-- Heart -->
+                <path d="M32 44 C32 44 16 34 16 24 C16 18.5 20.5 14 26 14 C28.5 14 31 15.5 32 17 C33 15.5 35.5 14 38 14 C43.5 14 48 18.5 48 24 C48 34 32 44 32 44Z" fill="none" stroke="#6ee7b7" stroke-width="2.3" stroke-linejoin="round"/>
+                <!-- EKG line -->
+                <polyline points="18,32 23,32 26,26 29,38 32,30 35,32 38,32 42,32" fill="none" stroke="#6ee7b7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <h3>Salud y Bienestar</h3>
+            <p>Promueve la recreación inclusiva y el bienestar emocional, reduciendo el aislamiento social de personas con discapacidad visual.</p>
+          </div>
+          <div class="ods-card ods-4" role="listitem" tabindex="0" aria-label="ODS 4: Educación de Calidad">
+            <div class="ods-num">4</div>
+            <div class="ods-icon"><i class="ph ph-student"></i></div>
+            <h3>Educación de Calidad</h3>
+            <p>Desarrolla habilidades cognitivas como memoria, conteo y estrategia en contextos lúdicos completamente accesibles.</p>
+          </div>
+          <div class="ods-card ods-10" role="listitem" tabindex="0" aria-label="ODS 10: Reducción de las Desigualdades">
+            <div class="ods-num">10</div>
+            <div class="ods-icon"><i class="ph ph-scales"></i></div>
+            <h3>Reducción de Desigualdades</h3>
+            <p>Elimina barreras de acceso al entretenimiento para personas ciegas o con baja visión en Ecuador.</p>
+          </div>
+          <div class="ods-card ods-17" role="listitem" tabindex="0" aria-label="ODS 17: Alianzas para los Objetivos">
+            <div class="ods-num">17</div>
+            <div class="ods-icon"><i class="ph ph-handshake"></i></div>
+            <h3>Alianzas para los Objetivos</h3>
+            <p>El prototipo open source puede replicarse en escuelas, hospitales y centros de rehabilitación a escala nacional e internacional.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="gallery" aria-label="Galería del prototipo">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="tag tag-wood"><i class="ph ph-images"></i> Prototipo físico</span>
+          <h2 class="section-title">Galería del proyecto</h2>
+          <p class="section-sub">
+            Tablero táctil de madera 50×50 cm, circuito Arduino, módulo DFPlayer Mini
+            y el sistema integrado en pruebas reales.
+          </p>
+        </div>
+
+        <div class="gallery-grid stagger" role="list">
+          <div class="gallery-item gallery-big" role="listitem" tabindex="0" aria-label="Tablero táctil completo 50x50 cm">
+            <div class="gallery-ph">
+              <i class="ph ph-grid-four ph-4x" aria-hidden="true"></i>
+              <span>Tablero táctil 50×50 cm<br>con braille y texturas</span>
+            </div>
+            <div class="gallery-cap">
+              <i class="ph ph-hand-pointing" aria-hidden="true"></i>
+              Tablero físico completo — numeración desde casilla 1 (abajo) hasta 100
+            </div>
+          </div>
+          <div class="gallery-item" role="listitem" tabindex="0" aria-label="Circuito Arduino Uno con DFPlayer Mini">
+            <div class="gallery-ph">
+              <i class="ph ph-circuit-board ph-3x" aria-hidden="true"></i>
+              <span>Arduino Uno + DFPlayer Mini</span>
+            </div>
+            <div class="gallery-cap"><i class="ph ph-cpu" aria-hidden="true"></i> Circuito electrónico principal</div>
+          </div>
+          <div class="gallery-item" role="listitem" tabindex="0" aria-label="Detalle braille en casillas">
+            <div class="gallery-ph">
+              <i class="ph ph-dots-nine ph-3x" aria-hidden="true"></i>
+              <span>Detalle braille en casillas</span>
+            </div>
+            <div class="gallery-cap"><i class="ph ph-braille" aria-hidden="true"></i> Sistema de numeración en braille</div>
+          </div>
+          <div class="gallery-item" role="listitem" tabindex="0" aria-label="Fichas diferenciadas táctiles">
+            <div class="gallery-ph">
+              <i class="ph ph-shapes ph-3x" aria-hidden="true"></i>
+              <span>4 fichas diferenciadas<br>por forma táctil</span>
+            </div>
+            <div class="gallery-cap"><i class="ph ph-star" aria-hidden="true"></i> Fichas: círculo, cuadrado, triángulo, estrella</div>
+          </div>
+          <div class="gallery-item" role="listitem" tabindex="0" aria-label="Caja de control con botón central">
+            <div class="gallery-ph">
+              <i class="ph ph-hand-tap ph-3x" aria-hidden="true"></i>
+              <span>Caja de control + botón central 30mm</span>
+            </div>
+            <div class="gallery-cap"><i class="ph ph-package" aria-hidden="true"></i> Caja de control lateral al tablero</div>
+          </div>
+        </div>
+      </div>
+</section>
+  <section id="team" class="section-wood" aria-label="Equipo del proyecto">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="tag tag-light"><i class="ph ph-users"></i> Nuestro equipo</span>
+          <h2 class="section-title">Equipo de desarrollo</h2>
+          <p class="section">
+            Estudiantes de Desarrollo de Software del Instituto Sudamericano, Cuenca — Ecuador.
+          </p>
+        </div>
+
+        <div class="team-grid stagger" role="list" aria-label="Integrantes del equipo">
+          
+          <div class="team-card" role="listitem" tabindex="0" aria-label="Lenin Fabricio Remache Roldan">
+            <div class="team-avatar ta-1" aria-hidden="true">
+              <span>LR</span>
+              <div class="avatar-ring"></div>
+            </div>
+            <h3>Lenin Fabricio<br>Remache Roldan</h3>
+            <div class="team-role"><i class="ph ph-circuit-board" aria-hidden="true"></i> Documentación </div>
+          </div>
+
+          <div class="team-card" role="listitem" tabindex="0" aria-label="Danny Ismael Calle Jimbo">
+            <div class="team-avatar ta-2" aria-hidden="true">
+              <span>DC</span>
+              <div class="avatar-ring"></div>
+            </div>
+            <h3>Danny Ismael<br>Calle Jimbo</h3>
+            <div class="team-role"><i class="ph ph-code" aria-hidden="true"></i> Desarrollo de Software</div>
+          </div>
+
+          <div class="team-card" role="listitem" tabindex="0" aria-label="Diego Alexander Cabrera Carrion">
+            <div class="team-avatar ta-3" aria-hidden="true">
+              <span>DC</span>
+              <div class="avatar-ring"></div>
+            </div>
+            <h3>Diego Alexander<br>Cabrera Carrion</h3>
+            <div class="team-role"><i class="ph ph-paint-brush" aria-hidden="true"></i> Diseño - Integración y Braille</div>
+          </div>
+          <div class="team-card" role="listitem" tabindex="0" aria-label="Boris Mateo Ureña Tuapante">
+            <div class="team-avatar ta-4" aria-hidden="true">
+              <span>BU</span>
+              <div class="avatar-ring"></div>
+            </div>
+            <h3>Boris Mateo<br>Ureña Tuapante</h3>
+            <div class="team-role"><i class="ph ph-hand-pointing" aria-hidden="true"></i> Hardware &amp; Firmware</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer role="contentinfo">
+    <div class="container">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <div class="nav-logo footer-logo">
+            <div class="logo-icon" aria-hidden="true"><i class="ph ph-game-controller"></i></div>
+            <span>Serpientes y Escaleras Sonoro</span>
+          </div>
+          <p>Sistema de juego inclusivo para personas con discapacidad visual. Hardware open source, tablero táctil en braille y narración automática por voz.</p>
+          <div class="footer-tags">
+            <span><i class="ph ph-map-pin" aria-hidden="true"></i> Cuenca, Ecuador</span>
+            <span><i class="ph ph-calendar" aria-hidden="true"></i> 2026</span>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h4>Secciones</h4>
+          <ul>
+            <li><a href="#about"><i class="ph ph-caret-right" aria-hidden="true"></i> Sobre el proyecto</a></li>
+            <li><a href="#tech"><i class="ph ph-caret-right" aria-hidden="true"></i> Tecnologías</a></li>
+            <li><a href="#flow"><i class="ph ph-caret-right" aria-hidden="true"></i> Funcionamiento</a></li>
+            <li><a href="#modes"><i class="ph ph-caret-right" aria-hidden="true"></i> Modos de juego</a></li>
+            <li><a href="#impact"><i class="ph ph-caret-right" aria-hidden="true"></i> Impacto social</a></li>
+            <li><a href="#ods"><i class="ph ph-caret-right" aria-hidden="true"></i> ODS</a></li>
+            <li><a href="#team"><i class="ph ph-caret-right" aria-hidden="true"></i> Equipo</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Institución</h4>
+          <ul>
+            <li><i class="ph ph-buildings" aria-hidden="true"></i> Instituto Sudamericano</li>
+            <li><i class="ph ph-graduation-cap" aria-hidden="true"></i> Carrera: Desarrollo de Software</li>
+            <li><i class="ph ph-map-pin" aria-hidden="true"></i> Cuenca, Azuay, Ecuador</li>
+            <li><i class="ph ph-calendar-blank" aria-hidden="true"></i> Año 2026</li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 Serpientes y Escaleras Sonoro — Instituto Sudamericano</span>
+        <span class="footer-ods-pills">
+          <span class="ods-pill">ODS 3</span>
+          <span class="ods-pill">ODS 4</span>
+          <span class="ods-pill">ODS 10</span>
+          <span class="ods-pill">ODS 17</span>
+        </span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Botón de accesibilidad flotante -->
+  <button id="accessibilityBtn" aria-label="Opciones de accesibilidad" tabindex="0">
+    ♿
+  </button>
+
+  <!-- Scripts principales -->
+  <script src="scripts.js"></script>
+
+  <!-- Accesibilidad: sonidos e interacción por voz -->
+  <script src="sounds.js"></script>
+  <script src="accessibility.js"></script>
+
+</body>
+</html>
