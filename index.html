@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Serpientes y Escaleras Sonoro — Juego Inclusivo</title>
-  <meta name="description" content="Proyecto universitario inclusivo: juego de Serpientes y Escaleras con Arduino, DFPlayer Mini, braille y audio narrado para personas con discapacidad visual." />
+  <meta name="description" content="Proyecto universitario inclusivo: juego de Serpientes y Escaleras con ESP32, DFPlayer Mini, braille y audio narrado para personas con discapacidad visual." />
 
   <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -167,7 +167,7 @@
               </div>
               <div class="feature-body">
                 <h3>Cómo funciona</h3>
-                <p>El Arduino Uno procesa el dado aleatorio, detecta serpientes y escaleras, y activa el DFPlayer Mini para narrar cada evento con latencia menor a 1 segundo.</p>
+                <p>El ESP32 procesa el dado aleatorio, detecta serpientes y escaleras, y activa el DFPlayer Mini para narrar cada evento con latencia menor a 1 segundo.</p>
               </div>
             </div>
             <div class="feature-row">
@@ -214,6 +214,7 @@
           </div>
         </div>
       </div>
+    </section>
 
     <section id="tech" class="section-dark" aria-label="Tecnologías utilizadas">
       <div class="container">
@@ -228,27 +229,7 @@
 
         <div class="tech-grid stagger">
           <div class="tech-card" tabindex="0" role="article" aria-label="ESP32">
-            <div class="tech-icon-wrap tc-blue esp32-wrap" aria-hidden="true">
-              <svg viewBox="0 0 80 56" xmlns="http://www.w3.org/2000/svg" class="esp32-svg">
-                <rect x="10" y="6" width="60" height="44" rx="3" fill="#1a3a1a" stroke="#2d5a27" stroke-width="1.2"/>
-                <rect x="4" y="12" width="7" height="4" rx="1" fill="#c8956c"/>
-                <rect x="4" y="19" width="7" height="4" rx="1" fill="#c8956c"/>
-                <rect x="4" y="26" width="7" height="4" rx="1" fill="#c8956c"/>
-                <rect x="4" y="33" width="7" height="4" rx="1" fill="#c8956c"/>
-                <rect x="4" y="40" width="7" height="4" rx="1" fill="#c8956c"/>
-                <rect x="69" y="12" width="7" height="4" rx="1" fill="#c8956c"/>
-                <rect x="69" y="19" width="7" height="4" rx="1" fill="#c8956c"/>
-                <rect x="69" y="26" width="7" height="4" rx="1" fill="#c8956c"/>
-                <rect x="69" y="33" width="7" height="4" rx="1" fill="#c8956c"/>
-                <rect x="69" y="40" width="7" height="4" rx="1" fill="#c8956c"/>
-                <rect x="20" y="14" width="40" height="28" rx="2" fill="#0a1a0a" stroke="#3a6a3a" stroke-width="1"/>
-                <text x="40" y="27" text-anchor="middle" font-family="monospace" font-size="7" fill="#6ee7b7" font-weight="bold">ESP32</text>
-                <text x="40" y="36" text-anchor="middle" font-family="monospace" font-size="4.5" fill="#4a9a6a">WROOM-32</text>
-                <rect x="55" y="7" width="10" height="2" rx="1" fill="#60a5fa"/>
-                <rect x="63" y="7" width="2" height="14" rx="1" fill="#60a5fa"/>
-                <circle cx="18" cy="10" r="2" fill="#6ee7b7" opacity="0.9"/>
-              </svg>
-            </div>
+            <div class="tech-icon-wrap tc-blue"><i class="ph ph-cpu"></i></div>
             <h3>ESP32</h3>
             <p>Procesador central: lógica del juego, generador de dado aleatorio y control del DFPlayer.</p>
             <div class="tech-tag">Hardware</div>
@@ -305,7 +286,7 @@
         <div class="firmware-box reveal">
           <div class="firmware-header">
             <i class="ph ph-file-code" aria-hidden="true"></i>
-            <span>Máquina de estados del firmware (Arduino C++)</span>
+            <span>Máquina de estados del firmware (ESP32 · C++)</span>
           </div>
           <div class="firmware-states">
             <div class="fstate fstate-wait">
@@ -396,22 +377,22 @@
 
         <div class="impact-grid stagger">
           <div class="impact-card" tabindex="0">
-            <div class="impact-icon"><i class="ph ph-wheelchair"></i></div>
+            <div class="impact-icon ic-blue"><i class="ph ph-wheelchair"></i></div>
             <h3>Inclusión social</h3>
             <p>Permite a personas con discapacidad visual participar de actividades lúdicas en igualdad de condiciones, eliminando la necesidad de un intermediario vidente.</p>
           </div>
           <div class="impact-card" tabindex="0">
-            <div class="impact-icon"><i class="ph ph-book-open"></i></div>
+            <div class="impact-icon ic-rose"><i class="ph ph-book-open"></i></div>
             <h3>Educación</h3>
             <p>El Modo Reto estimula habilidades cognitivas como memoria, conteo y estrategia, mientras transmite conocimiento cultural ecuatoriano.</p>
           </div>
           <div class="impact-card" tabindex="0">
-            <div class="impact-icon"><i class="ph ph-compass"></i></div>
+            <div class="impact-icon ic-teal"><i class="ph ph-compass"></i></div>
             <h3>Autonomía</h3>
             <p>Un único botón central permite al jugador completar una partida entera sin asistencia. La narración guía cada paso del juego de forma natural.</p>
           </div>
           <div class="impact-card" tabindex="0">
-            <div class="impact-icon"><i class="ph ph-recycle"></i></div>
+            <div class="impact-icon ic-violet"><i class="ph ph-recycle"></i></div>
             <h3>Replicabilidad</h3>
             <p>Costo total de fabricación inferior a $30 con materiales locales y hardware open source. Replicable en cualquier institución educativa del Ecuador.</p>
           </div>
@@ -433,15 +414,7 @@
         <div class="ods-grid stagger" role="list" aria-label="Objetivos de Desarrollo Sostenible cubiertos">
           <div class="ods-card ods-3" role="listitem" tabindex="0" aria-label="ODS 3: Salud y Bienestar">
             <div class="ods-num">3</div>
-            <div class="ods-icon"><i class="ph ph-heart-pulse"></i></div>
-            <div class="ods-img-wrap" aria-hidden="true">
-              <svg viewBox="0 7 65 64" xmlns="http://www.w3.org/2000/svg" class="ods-svg">
-                <!-- Heart -->
-                <path d="M32 44 C32 44 16 34 16 24 C16 18.5 20.5 14 26 14 C28.5 14 31 15.5 32 17 C33 15.5 35.5 14 38 14 C43.5 14 48 18.5 48 24 C48 34 32 44 32 44Z" fill="none" stroke="#6ee7b7" stroke-width="2.3" stroke-linejoin="round"/>
-                <!-- EKG line -->
-                <polyline points="18,32 23,32 26,26 29,38 32,30 35,32 38,32 42,32" fill="none" stroke="#6ee7b7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-            </div>
+            <div class="ods-icon"><i class="ph ph-heartbeat"></i></div>
             <h3>Salud y Bienestar</h3>
             <p>Promueve la recreación inclusiva y el bienestar emocional, reduciendo el aislamiento social de personas con discapacidad visual.</p>
           </div>
@@ -473,7 +446,7 @@
           <span class="tag tag-wood"><i class="ph ph-images"></i> Prototipo físico</span>
           <h2 class="section-title">Galería del proyecto</h2>
           <p class="section-sub">
-            Tablero táctil de madera 50×50 cm, circuito Arduino, módulo DFPlayer Mini
+            Tablero táctil de madera 50×50 cm, circuito ESP32, módulo DFPlayer Mini
             y el sistema integrado en pruebas reales.
           </p>
         </div>
@@ -489,12 +462,19 @@
               Tablero físico completo — numeración desde casilla 1 (abajo) hasta 100
             </div>
           </div>
-          <div class="gallery-item" role="listitem" tabindex="0" aria-label="Circuito Arduino Uno con DFPlayer Mini">
+          <div class="gallery-item" role="listitem" tabindex="0" aria-label="Circuito ESP32 con DFPlayer Mini">
             <div class="gallery-ph">
               <i class="ph ph-circuit-board ph-3x" aria-hidden="true"></i>
-              <span>Arduino Uno + DFPlayer Mini</span>
+              <span>ESP32 + DFPlayer Mini</span>
             </div>
             <div class="gallery-cap"><i class="ph ph-cpu" aria-hidden="true"></i> Circuito electrónico principal</div>
+          </div>
+          <div class="gallery-item" role="listitem" tabindex="0" aria-label="Caja de inicio del juego con selector de modo">
+            <div class="gallery-ph">
+              <i class="ph ph-game-controller ph-3x" aria-hidden="true"></i>
+              <span>Caja de inicio<br>Modo Clásico y Modo Reto</span>
+            </div>
+            <div class="gallery-cap"><i class="ph ph-toggle-left" aria-hidden="true"></i> Selector de Modo Clásico / Modo Reto Ecuador</div>
           </div>
           <div class="gallery-item" role="listitem" tabindex="0" aria-label="Detalle braille en casillas">
             <div class="gallery-ph">
@@ -503,23 +483,101 @@
             </div>
             <div class="gallery-cap"><i class="ph ph-braille" aria-hidden="true"></i> Sistema de numeración en braille</div>
           </div>
-          <div class="gallery-item" role="listitem" tabindex="0" aria-label="Fichas diferenciadas táctiles">
-            <div class="gallery-ph">
-              <i class="ph ph-shapes ph-3x" aria-hidden="true"></i>
-              <span>4 fichas diferenciadas<br>por forma táctil</span>
-            </div>
-            <div class="gallery-cap"><i class="ph ph-star" aria-hidden="true"></i> Fichas: círculo, cuadrado, triángulo, estrella</div>
-          </div>
-          <div class="gallery-item" role="listitem" tabindex="0" aria-label="Caja de control con botón central">
-            <div class="gallery-ph">
-              <i class="ph ph-hand-tap ph-3x" aria-hidden="true"></i>
-              <span>Caja de control + botón central 30mm</span>
-            </div>
-            <div class="gallery-cap"><i class="ph ph-package" aria-hidden="true"></i> Caja de control lateral al tablero</div>
-          </div>
         </div>
       </div>
 </section>
+
+  <section id="juego-sonoro" class="section-sound-game" aria-label="Juego Sonoro">
+    <div class="container">
+      <div class="section-header reveal">
+        <span class="tag tag-wood">
+          <i class="ph ph-headphones" aria-hidden="true"></i> Accesibilidad interactiva
+        </span>
+        <h2 class="section-title">Juego Sonoro</h2>
+        <p class="section-sub">
+          Un mini ejercicio de orientación auditiva incluido para mostrar
+          las capacidades de accesibilidad de la página. Escucha la dirección
+          que indica la voz y presiona la flecha correcta del teclado.
+        </p>
+      </div>
+
+      <div class="sound-game-wrap">
+        <!-- Panel izquierdo: instrucciones -->
+        <div class="sgame-info">
+          <div class="sgame-info-block">
+            <div class="sgame-info-icon" aria-hidden="true"></div>
+            <h3>¿Cómo jugar?</h3>
+            <ol>
+              <li>Presiona <strong>Iniciar juego</strong></li>
+              <li>Escucha la dirección que anuncia la voz</li>
+              <li>Presiona la <strong>flecha correspondiente</strong> del teclado</li>
+              <li>¡Acumula aciertos!</li>
+            </ol>
+          </div>
+          <div class="sgame-info-block">
+            <div class="sgame-info-icon" aria-hidden="true"></div>
+            <h3>Teclas</h3>
+            <div class="sgame-keys">
+              <span class="sgame-key">↑</span>
+              <span class="sgame-key">↓</span>
+              <span class="sgame-key">←</span>
+              <span class="sgame-key">→</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel derecho: juego -->
+        <div class="sound-game-card">
+          <!-- Cruz de flechas -->
+          <div class="sgame-arrow-cross" aria-hidden="true">
+            <div class="sgame-cross-row">
+              <span class="sarrow sarrow-up" data-dir="ArrowUp">↑</span>
+            </div>
+            <div class="sgame-cross-row sgame-cross-mid">
+              <span class="sarrow sarrow-left" data-dir="ArrowLeft">←</span>
+              <span class="sarrow sarrow-center">◉</span>
+              <span class="sarrow sarrow-right" data-dir="ArrowRight">→</span>
+            </div>
+            <div class="sgame-cross-row">
+              <span class="sarrow sarrow-down" data-dir="ArrowDown">↓</span>
+            </div>
+          </div>
+
+          <!-- Estado -->
+          <p class="sgame-status" id="sgameStatus" aria-live="assertive" aria-atomic="true">
+            Presiona "Iniciar juego" para comenzar
+          </p>
+
+          <!-- Contadores -->
+          <div class="sgame-counters" role="status" aria-live="polite">
+            <div class="sgame-counter sgame-counter--hits">
+              <span class="sgame-count" id="sgameHits">0</span>
+              <span class="sgame-label">Aciertos</span>
+            </div>
+            <div class="sgame-counter sgame-counter--misses">
+              <span class="sgame-count" id="sgameMisses">0</span>
+              <span class="sgame-label">Errores</span>
+            </div>
+            <div class="sgame-counter sgame-counter--total">
+              <span class="sgame-count" id="sgameTotal">0</span>
+              <span class="sgame-label">Intentos</span>
+            </div>
+          </div>
+
+          <!-- Botones -->
+          <div class="sgame-controls">
+            <button id="sgameStart" class="btn btn-primary" aria-label="Iniciar juego sonoro">
+              <i class="ph ph-play" aria-hidden="true"></i> Iniciar juego
+            </button>
+            <button id="sgameReset" class="btn btn-ghost" aria-label="Reiniciar juego sonoro">
+              <i class="ph ph-arrow-counter-clockwise" aria-hidden="true"></i> Reiniciar
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section id="team" class="section-wood" aria-label="Equipo del proyecto">
       <div class="container">
         <div class="section-header reveal">
@@ -620,9 +678,9 @@
     </div>
   </footer>
 
-  <!-- Botón de accesibilidad flotante -->
-  <button id="accessibilityBtn" aria-label="Opciones de accesibilidad" tabindex="0">
-    ♿
+  <!-- Botón flotante: abre la guía de atajos de teclado -->
+  <button id="accessibilityBtn" aria-label="Ver atajos de teclado y accesibilidad" tabindex="0">
+    <i class="ph ph-keyboard" aria-hidden="true"></i>
   </button>
 
   <!-- Scripts principales -->

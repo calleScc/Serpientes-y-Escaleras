@@ -11,7 +11,6 @@ const A11Y = {
   muteInteractionSounds : false,
   voiceLang             : 'es',
   lastFocusedElement    : null,
-  isReading             : false,
 };
 
 /* ══════════════════════════════════════════════════════════════════
@@ -55,7 +54,7 @@ function speak(text, interrupt = true) {
  * Para anuncios de foco y menú.
  */
 function speakQuick(text) {
-  if (!window.speechSynthesis || A11Y.isReading) return;
+  if (!window.speechSynthesis) return;
   window.speechSynthesis.cancel();
   speak(text);
 }
@@ -93,167 +92,7 @@ function initWelcomeMessage() {
 }
 
 /* ══════════════════════════════════════════════════════════════════
-   2. BOTÓN "ESCUCHAR LA PÁGINA"
-   ══════════════════════════════════════════════════════════════════ */
-
-/**
- * Extrae el contenido relevante de cada sección de la página
- * de forma detallada: título + descripción + todos los sub-items.
- */
-function collectPageContent() {
-  const parts = [];
-
-  /* Hero */
-  const h1 = document.querySelector('#hero h1');
-  if (h1) parts.push('Título del proyecto: ' + h1.innerText.trim().replace(/\s+/g, ' '));
-
-  const heroDesc = document.querySelector('.hero-desc');
-  if (heroDesc) parts.push(heroDesc.innerText.trim());
-
-  /* Sobre el proyecto */
-  const about = document.querySelector('#about');
-  if (about) {
-    const t = about.querySelector('.section-title');
-    if (t) parts.push('Sección Proyecto: ' + t.innerText.trim());
-    const sub = about.querySelector('.section-sub');
-    if (sub) parts.push(sub.innerText.trim());
-    about.querySelectorAll('.feature-body').forEach(fb => {
-      const h3 = fb.querySelector('h3');
-      const p  = fb.querySelector('p');
-      if (h3) parts.push(h3.innerText.trim() + '. ' + (p ? p.innerText.trim() : ''));
-    });
-  }
-
-  /* Tecnologías */
-  const tech = document.querySelector('#tech');
-  if (tech) {
-    parts.push('Sección Tecnologías utilizadas.');
-    tech.querySelectorAll('.tech-card').forEach(card => {
-      const h3 = card.querySelector('h3');
-      const p  = card.querySelector('p');
-      if (h3) parts.push(h3.innerText.trim() + ': ' + (p ? p.innerText.trim() : ''));
-    });
-  }
-
-  /* Funcionamiento */
-  const flow = document.querySelector('#flow');
-  if (flow) {
-    const t = flow.querySelector('.section-title');
-    if (t) parts.push('Sección Funcionamiento: ' + t.innerText.trim().replace(/\n/g, ' '));
-    flow.querySelectorAll('.flow-step').forEach(step => {
-      const h4 = step.querySelector('h4');
-      const p  = step.querySelector('p');
-      if (h4) parts.push('Paso ' + h4.innerText.trim() + ': ' + (p ? p.innerText.trim() : ''));
-    });
-  }
-
-  /* Modos de juego */
-  const modes = document.querySelector('#modes');
-  if (modes) {
-    parts.push('Sección Modos de juego.');
-    modes.querySelectorAll('.mode-card').forEach(card => {
-      const h3 = card.querySelector('h3');
-      const p  = card.querySelector('p');
-      if (h3) parts.push('Modo ' + h3.innerText.trim() + ': ' + (p ? p.innerText.trim() : ''));
-      card.querySelectorAll('.mode-list li').forEach(li => parts.push(li.innerText.trim()));
-    });
-  }
-
-  /* Impacto */
-  const impact = document.querySelector('#impact');
-  if (impact) {
-    parts.push('Sección Impacto social.');
-    impact.querySelectorAll('.impact-card').forEach(card => {
-      const h3 = card.querySelector('h3');
-      const p  = card.querySelector('p');
-      if (h3) parts.push(h3.innerText.trim() + ': ' + (p ? p.innerText.trim() : ''));
-    });
-  }
-
-  /* ODS */
-  const ods = document.querySelector('#ods');
-  if (ods) {
-    parts.push('Sección Objetivos de Desarrollo Sostenible.');
-    ods.querySelectorAll('.ods-card').forEach(card => {
-      const num = card.querySelector('.ods-num');
-      const h3  = card.querySelector('h3');
-      const p   = card.querySelector('p');
-      if (h3) parts.push(
-        'ODS ' + (num ? num.innerText.trim() + ': ' : '') +
-        h3.innerText.trim() + '. ' + (p ? p.innerText.trim() : '')
-      );
-    });
-  }
-
-  /* Equipo */
-  const team = document.querySelector('#team');
-  if (team) {
-    parts.push('Sección Equipo del proyecto.');
-    team.querySelectorAll('.team-card').forEach(card => {
-      const name = card.querySelector('h3');
-      const role = card.querySelector('.team-role');
-      if (name) parts.push(
-        name.innerText.trim().replace(/\s+/g, ' ') +
-        (role ? ', ' + role.innerText.trim() : '')
-      );
-    });
-  }
-
-  return parts.join('. ');
-}
-
-function initListenButton() {
-  const btn = document.createElement('button');
-  btn.id        = 'listenPageBtn';
-  btn.className = 'listen-btn';
-  btn.setAttribute('aria-label', 'Escuchar el contenido de la página');
-  btn.setAttribute('aria-live',  'polite');
-  btn.innerHTML = '🔊 <span class="listen-btn-text">Escuchar la página</span>';
-
-  const main = document.querySelector('main');
-  if (main) main.prepend(btn);
-  else document.body.prepend(btn);
-
-  btn.addEventListener('click', () => {
-    A11Y.isReading ? stopReading(btn) : startReading(btn);
-  });
-}
-
-function startReading(btn) {
-  if (!window.speechSynthesis) return;
-  const content = collectPageContent();
-  window.speechSynthesis.cancel();
-
-  const u   = new SpeechSynthesisUtterance(content);
-  u.lang    = 'es-ES';
-  u.rate    = 0.92;
-  u.pitch   = 1;
-  const v   = getSpanishVoice();
-  if (v) u.voice = v;
-
-  A11Y.isReading = true;
-  btn.disabled   = true;
-  btn.querySelector('.listen-btn-text').textContent = 'Leyendo… (clic para detener)';
-  btn.classList.add('listen-btn--reading');
-  btn.setAttribute('aria-label', 'Detener lectura');
-  btn.disabled = false; // allow click to stop
-
-  u.onend   = () => stopReading(btn);
-  u.onerror = () => stopReading(btn);
-  window.speechSynthesis.speak(u);
-}
-
-function stopReading(btn) {
-  window.speechSynthesis.cancel();
-  A11Y.isReading = false;
-  btn.disabled   = false;
-  btn.querySelector('.listen-btn-text').textContent = 'Escuchar la página';
-  btn.classList.remove('listen-btn--reading');
-  btn.setAttribute('aria-label', 'Escuchar el contenido de la página');
-}
-
-/* ══════════════════════════════════════════════════════════════════
-   3. CADA ELEMENTO INTERACTIVO HABLA — con contenido completo
+   2. CADA ELEMENTO INTERACTIVO HABLA — con contenido completo
    ══════════════════════════════════════════════════════════════════ */
 
 /**
@@ -420,14 +259,12 @@ function initElementAnnouncements() {
    ══════════════════════════════════════════════════════════════════ */
 
 function buildKeyboardGuide() {
-  /* Botón de ayuda */
-  const helpBtn = document.createElement('button');
-  helpBtn.id        = 'kbHelpBtn';
-  helpBtn.className = 'kb-help-btn';
-  helpBtn.setAttribute('aria-label', 'Abrir guía de atajos de teclado');
+  /* Botón de ayuda: reutiliza el botón ♿ que ya existe en el HTML,
+     en vez de crear uno nuevo (evita un botón duplicado/muerto). */
+  const helpBtn = document.getElementById('accessibilityBtn');
+  if (!helpBtn) return;
   helpBtn.setAttribute('aria-expanded', 'false');
   helpBtn.setAttribute('aria-controls', 'kbGuidePanel');
-  helpBtn.innerHTML = '<span>Guía de teclado</span>';
 
   /* Panel */
   const panel = document.createElement('div');
@@ -458,9 +295,8 @@ function buildKeyboardGuide() {
         <div class="kb-section">
           <h4>Funciones de voz</h4>
           <ul>
-            <li><kbd>Alt</kbd> + <kbd>L</kbd> Escuchar la página completa</li>
-            <li><kbd>Alt</kbd> + <kbd>S</kbd> Detener la lectura</li>
             <li><kbd>Alt</kbd> + <kbd>K</kbd> Abrir / cerrar esta guía</li>
+            <li><kbd>Alt</kbd> + <kbd>S</kbd> Detener la voz</li>
           </ul>
         </div>
         <div class="kb-section">
@@ -474,7 +310,6 @@ function buildKeyboardGuide() {
     </div>
   `;
 
-  document.body.appendChild(helpBtn);
   document.body.appendChild(panel);
 
   /* Toggle */
@@ -499,8 +334,7 @@ function buildKeyboardGuide() {
   /* Atajos globales */
   document.addEventListener('keydown', e => {
     if (e.altKey && e.key.toLowerCase() === 'k') { e.preventDefault(); panel.hasAttribute('hidden') ? openGuide() : closeGuide(); }
-    if (e.altKey && e.key.toLowerCase() === 'l') { e.preventDefault(); document.getElementById('listenPageBtn')?.click(); }
-    if (e.altKey && e.key.toLowerCase() === 's') { e.preventDefault(); if (A11Y.isReading) { window.speechSynthesis.cancel(); A11Y.isReading = false; const btn = document.getElementById('listenPageBtn'); if (btn) stopReading(btn); } }
+    if (e.altKey && e.key.toLowerCase() === 's') { e.preventDefault(); if (window.speechSynthesis) window.speechSynthesis.cancel(); }
     if (e.key === 'Escape' && !panel.hasAttribute('hidden')) closeGuide();
   });
 }
@@ -517,7 +351,7 @@ function initKeyboardNavigation() {
   // Botón accesibilidad existente
   const a11yBtn = document.getElementById('accessibilityBtn');
   if (a11yBtn) {
-    a11yBtn.setAttribute('aria-label', 'Opciones de accesibilidad');
+    a11yBtn.setAttribute('aria-label', 'Ver atajos de teclado y accesibilidad');
     a11yBtn.setAttribute('tabindex', '0');
   }
 
@@ -539,109 +373,15 @@ const DIR_EMOJI  = { ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRi
 
 const gameState = { active: false, target: null, score: { hits: 0, misses: 0, total: 0 } };
 
-function buildSoundGameSection() {
-  const section = document.createElement('section');
-  section.id        = 'juego-sonoro';
-  section.className = 'section-sound-game';
-  section.setAttribute('aria-label', 'Juego Sonoro');
+function initSoundGame() {
+  // La sección #juego-sonoro ya existe en el HTML (entre Galería y Equipo),
+  // aquí solo conectamos los botones y el teclado.
+  const startBtn = document.getElementById('sgameStart');
+  const resetBtn = document.getElementById('sgameReset');
+  if (!startBtn || !resetBtn) return;
 
-  section.innerHTML = `
-    <div class="container">
-      <div class="section-header reveal">
-        <span class="tag tag-wood">
-          <i class="ph ph-headphones" aria-hidden="true"></i> Accesibilidad interactiva
-        </span>
-        <h2 class="section-title">Juego Sonoro</h2>
-        <p class="section-sub">
-          Un mini ejercicio de orientación auditiva incluido para mostrar
-          las capacidades de accesibilidad de la página. Escucha la dirección
-          que indica la voz y presiona la flecha correcta del teclado.
-        </p>
-      </div>
-
-      <div class="sound-game-wrap">
-        <!-- Panel izquierdo: instrucciones -->
-        <div class="sgame-info">
-          <div class="sgame-info-block">
-            <div class="sgame-info-icon" aria-hidden="true"></div>
-            <h3>¿Cómo jugar?</h3>
-            <ol>
-              <li>Presiona <strong>Iniciar juego</strong></li>
-              <li>Escucha la dirección que anuncia la voz</li>
-              <li>Presiona la <strong>flecha correspondiente</strong> del teclado</li>
-              <li>¡Acumula aciertos!</li>
-            </ol>
-          </div>
-          <div class="sgame-info-block">
-            <div class="sgame-info-icon" aria-hidden="true"></div>
-            <h3>Teclas</h3>
-            <div class="sgame-keys">
-              <span class="sgame-key">↑</span>
-              <span class="sgame-key">↓</span>
-              <span class="sgame-key">←</span>
-              <span class="sgame-key">→</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Panel derecho: juego -->
-        <div class="sound-game-card">
-          <!-- Cruz de flechas -->
-          <div class="sgame-arrow-cross" aria-hidden="true">
-            <div class="sgame-cross-row">
-              <span class="sarrow sarrow-up" data-dir="ArrowUp">↑</span>
-            </div>
-            <div class="sgame-cross-row sgame-cross-mid">
-              <span class="sarrow sarrow-left" data-dir="ArrowLeft">←</span>
-              <span class="sarrow sarrow-center">◉</span>
-              <span class="sarrow sarrow-right" data-dir="ArrowRight">→</span>
-            </div>
-            <div class="sgame-cross-row">
-              <span class="sarrow sarrow-down" data-dir="ArrowDown">↓</span>
-            </div>
-          </div>
-
-          <!-- Estado -->
-          <p class="sgame-status" id="sgameStatus" aria-live="assertive" aria-atomic="true">
-            Presiona "Iniciar juego" para comenzar
-          </p>
-
-          <!-- Contadores -->
-          <div class="sgame-counters" role="status" aria-live="polite">
-            <div class="sgame-counter sgame-counter--hits">
-              <span class="sgame-count" id="sgameHits">0</span>
-              <span class="sgame-label">Aciertos</span>
-            </div>
-            <div class="sgame-counter sgame-counter--misses">
-              <span class="sgame-count" id="sgameMisses">0</span>
-              <span class="sgame-label">Errores</span>
-            </div>
-            <div class="sgame-counter sgame-counter--total">
-              <span class="sgame-count" id="sgameTotal">0</span>
-              <span class="sgame-label">Intentos</span>
-            </div>
-          </div>
-
-          <!-- Botones -->
-          <div class="sgame-controls">
-            <button id="sgameStart" class="btn btn-primary" aria-label="Iniciar juego sonoro">
-              <i class="ph ph-play" aria-hidden="true"></i> Iniciar juego
-            </button>
-            <button id="sgameReset" class="btn btn-ghost" aria-label="Reiniciar juego sonoro">
-              <i class="ph ph-arrow-counter-clockwise" aria-hidden="true"></i> Reiniciar
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-  `;
-
-  const footer = document.querySelector('footer');
-  if (footer) footer.before(section);
-  else document.body.appendChild(section);
-
-  document.getElementById('sgameStart').addEventListener('click', startSoundGame);
-  document.getElementById('sgameReset').addEventListener('click', resetSoundGame);
+  startBtn.addEventListener('click', startSoundGame);
+  resetBtn.addEventListener('click', resetSoundGame);
   document.addEventListener('keydown', handleGameKey);
 }
 
@@ -731,9 +471,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  initListenButton();
   initKeyboardNavigation();
   initElementAnnouncements();
   buildKeyboardGuide();
-  buildSoundGameSection();
+  initSoundGame();
 });

@@ -24,6 +24,20 @@ const LADDERS = {
 const TOTAL = 50;
 const COLS  = 10;  // 10 columns → 5 rows of 10
 
+/* ── Conversión de número a Braille (signo numérico + letras a-j) ── */
+const BRAILLE_DIGITS = {
+  1: '⠁', 2: '⠃', 3: '⠉', 4: '⠙', 5: '⠑',
+  6: '⠋', 7: '⠛', 8: '⠓', 9: '⠊', 0: '⠚'
+};
+function numberToBraille(num) {
+  return '⠼' + String(num).split('').map(d => BRAILLE_DIGITS[d]).join('');
+}
+
+/* Contenido interno de una casilla normal: número + su braille */
+function normalCellHTML(num) {
+  return `<span class="cell-num">${num}</span><span class="cell-braille" aria-hidden="true">${numberToBraille(num)}</span>`;
+}
+
 /* ── Build Board Grid (50 casillas, 10×5, zigzag desde abajo) ── */
 function buildBoard() {
   const grid = document.getElementById('boardGrid');
@@ -50,10 +64,15 @@ function buildBoard() {
   // Set grid columns dynamically
   grid.style.gridTemplateColumns = `repeat(${COLS}, 1fr)`;
 
-  cellOrder.forEach((num) => {
+  cellOrder.forEach((num, i) => {
     const cell = document.createElement('div');
     let cls = 'board-cell';
     let inner = '';
+
+    // Patrón tipo tablero de ajedrez (alterna dos tonos de madera)
+    const rowIdx = Math.floor(i / COLS);
+    const colIdx = i % COLS;
+    if ((rowIdx + colIdx) % 2 === 0) cls += ' cell-alt';
 
     if (SNAKES[num]) {
       cls += ' cell-snake';
@@ -64,13 +83,13 @@ function buildBoard() {
       // ph-arrow-fat-lines-up looks like a ladder going up
       inner = `<i class="ph-fill ph-arrow-fat-up" title="Escalera: ${num}→${LADDERS[num]}"></i>`;
     } else {
-      inner = `<span>${num}</span>`;
+      inner = normalCellHTML(num);
     }
 
     cell.className = cls;
     cell.dataset.num = num;
     cell.innerHTML = inner;
-    cell.setAttribute('aria-label', `Casilla ${num}`);
+    cell.setAttribute('aria-label', `Casilla ${num}, en braille ${numberToBraille(num)}`);
     grid.appendChild(cell);
   });
 
@@ -92,7 +111,7 @@ function animatePlayer(grid) {
       const n = parseInt(activeCell.dataset.num);
       if (SNAKES[n])  activeCell.innerHTML = `<i class="ph-fill ph-arrow-fat-down"></i>`;
       else if (LADDERS[n]) activeCell.innerHTML = `<i class="ph-fill ph-arrow-fat-up"></i>`;
-      else activeCell.innerHTML = `<span>${n}</span>`;
+      else activeCell.innerHTML = normalCellHTML(n);
     }
     activeCell = findCell(num);
     if (activeCell) {
@@ -130,7 +149,7 @@ function buildFlow() {
     {
       icon: 'ph-dice-five',
       num: '02',
-      title: 'Cálculo Arduino',
+      title: 'Cálculo ESP32',
       desc: 'random(1,7) genera el dado · calcula posición nueva'
     },
     {
